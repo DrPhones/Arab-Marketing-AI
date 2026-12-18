@@ -29,6 +29,19 @@
           "skill_file_git_blob_sha": "decdff43d05908b4c1fc2cfd2d80fc5743440934"
         }
       ]
+    },
+    {
+      "source": "https://github.com/Leonxlnx/cinetic/tree/ba59853731b5c1a8053fcdc979120f62921ce040/skills/cinetic-studio",
+      "selectors": [
+        "cinetic-studio"
+      ],
+      "optional": "cinetic",
+      "expected_skills": [
+        {
+          "name": "cinetic-studio",
+          "skill_file_git_blob_sha": "2dea636ee251aeac719be75251f10c242456eba6"
+        }
+      ]
     }
   ],
   "mcps": [
@@ -59,6 +72,20 @@
         "--yes",
         "chrome-devtools-mcp@1.5.0",
         "--isolated"
+      ]
+    },
+    {
+      "name": "context-mode",
+      "status": "on_demand",
+      "agent": "codex",
+      "transport": "stdio",
+      "command": "npx",
+      "args": [
+        "--yes",
+        "context-mode@2.2.21",
+        "server",
+        "--agent",
+        "codex"
       ]
     }
   ]

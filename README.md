@@ -236,6 +236,9 @@ npm run check:marketing-knowledge
 npm run demo:rehearse
 ```
 
+The [agent tools guide](.agents/skills/marketmind-frontend-workflow/references/approved-tools.md)
+covers Cinetic Studio for product demos and Context Mode for local build and test logs.
+
 Live provider/network tests are opt-in and require the relevant credentials,
 accounts, permissions, and safe test data.
 

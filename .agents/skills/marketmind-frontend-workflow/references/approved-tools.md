@@ -53,6 +53,13 @@ Agents must never discover or silently install substitute skills or MCPs. If a d
 - Reviewed `SKILL.md` blob: `decdff43d05908b4c1fc2cfd2d80fc5743440934`.
 - Required when designing or styling UI. Pair it with `product-visual-brief.md` to keep MarketMind distinctive and appropriate for SMEs across industries.
 
+### `cinetic-studio`
+
+- Optional for MarketMind product walkthroughs, release videos, and demos using fixture data.
+- Install for Codex with `npm run agent:setup -- --agent codex --with-cinetic`. Use the same flag with the other supported agent identifiers.
+- Upstream version v3.0.0 is pinned to `ba59853731b5c1a8053fcdc979120f62921ce040`. The doctor checks the installed skill against the reviewed blob.
+- The upstream [Studio guide](https://github.com/Leonxlnx/cinetic/blob/ba59853731b5c1a8053fcdc979120f62921ce040/docs/studio.md) lists local render requirements. Credit any separately licensed music or effects used in an export.
+
 ## MCPs
 
 ### Context7
@@ -73,6 +80,13 @@ Agents must never discover or silently install substitute skills or MCPs. If a d
 - On demand: `npx --yes chrome-devtools-mcp@1.5.0 --isolated`.
 - Use only for console, network, runtime, or performance diagnosis that needs live inspection.
 - Always use an isolated browser profile; never attach to a developer's personal profile.
+
+### Context Mode
+
+- On demand for long build and test logs or repeated lookups during monorepo development. Use the local MCP server to index output and retrieve relevant excerpts.
+- For Codex with Node.js 24.15 or later, register the pinned stdio server with `codex mcp add context-mode -- npx --yes context-mode@2.2.21 server --agent codex`. Restart the agent and check `codex mcp list`.
+- This setup uses direct MCP tools. The upstream hooks and hosted gateway are separate integrations.
+- The local index lives outside this repository. Use fixture data for logs that may include customer or provider data.
 
 ## Policy
 
