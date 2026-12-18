@@ -32,6 +32,8 @@ npm-debug.log*
 
 # Agent skill lockfile (references local/temp paths; reinstall via npm run agent:setup)
 skills-lock.json
+# Cinetic Studio is installed locally by agent:setup --with-cinetic.
+/.*/skills/cinetic-studio
 __pycache__/
 .pytest_cache/
 .ruff_cache/

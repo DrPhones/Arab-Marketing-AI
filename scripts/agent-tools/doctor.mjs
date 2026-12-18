@@ -38,6 +38,9 @@ for (const skillSource of config.skill_sources) {
     const candidates = installedSkills.filter(
       (skill) => skill.name === expected.name,
     )
+    if (candidates.length === 0 && skillSource.optional) {
+      continue
+    }
     if (candidates.length === 0) {
       failures.push(
         `Missing approved skill "${expected.name}". Run npm run agent:setup.`,

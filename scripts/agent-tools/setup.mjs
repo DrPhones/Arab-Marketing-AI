@@ -16,6 +16,10 @@ const config = JSON.parse(
 const args = process.argv.slice(2)
 const agents = []
 let dryRun = false
+const optionalSkills = new Set(
+  config.skill_sources.flatMap(({ optional }) => (optional ? [optional] : [])),
+)
+const selectedSkills = new Set()
 const supportedAgents = new Set(['codex', 'cursor', 'claude-code', 'opencode'])
 
 for (let index = 0; index < args.length; index += 1) {
@@ -34,6 +38,8 @@ for (let index = 0; index < args.length; index += 1) {
     index += 1
   } else if (arg === '--dry-run') {
     dryRun = true
+  } else if (arg.startsWith('--with-') && optionalSkills.has(arg.slice(7))) {
+    selectedSkills.add(arg.slice(7))
   } else if (arg === '--help') {
     printUsage()
     process.exit(0)
@@ -50,6 +56,9 @@ if (agents.length === 0) {
 const tempRoots = []
 
 for (const skillSource of config.skill_sources) {
+  if (skillSource.optional && !selectedSkills.has(skillSource.optional)) {
+    continue
+  }
   const localSource = resolveLocalSource(skillSource.source, dryRun)
   if (localSource.tempRoot) {
     tempRoots.push(localSource.tempRoot)
@@ -98,6 +107,9 @@ for (const agent of agents) {
 
 console.log('\nApproved MCP configuration (register in your agent locally):')
 for (const mcp of config.mcps) {
+  if (mcp.agent && !agents.includes(mcp.agent)) {
+    continue
+  }
   if (mcp.transport === 'streamable_http') {
     console.log(`- ${mcp.name}: ${mcp.url}`)
   } else {
@@ -126,21 +138,17 @@ function resolveLocalSource(source, shouldOnlyPrint) {
   const sourceDir = subdir ? join(checkoutDir, subdir) : checkoutDir
 
   if (!shouldOnlyPrint) {
-    const cloneResult = spawnSync('git', ['clone', cloneUrl, checkoutDir], {
-      stdio: 'inherit',
-    })
-    if (cloneResult.status !== 0) {
-      fail(`Failed to clone ${cloneUrl}`)
-    }
-
-    const checkoutResult = spawnSync(
+    run('git', ['init', '--quiet', checkoutDir], false)
+    run(
       'git',
-      ['-C', checkoutDir, 'checkout', commit],
-      { stdio: 'inherit' },
+      ['-C', checkoutDir, 'fetch', '--quiet', '--depth=1', '--no-tags', cloneUrl, commit],
+      false,
     )
-    if (checkoutResult.status !== 0) {
-      fail(`Failed to checkout ${commit} in ${cloneUrl}`)
-    }
+    run(
+      'git',
+      ['-C', checkoutDir, 'checkout', '--quiet', '--detach', 'FETCH_HEAD'],
+      false,
+    )
 
     if (subdir && !existsSync(sourceDir)) {
       fail(`Subdirectory not found in pinned source: ${sourceDir}`)
@@ -167,8 +175,9 @@ function run(command, commandArgs, shouldOnlyPrint) {
 }
 
 function printUsage() {
+  const skillOptions = [...optionalSkills].map((name) => `[--with-${name}]`).join(' ')
   console.log(
-    'Usage: npm run agent:setup -- --agent <agent> [--agent <agent>] [--dry-run]',
+    `Usage: npm run agent:setup -- --agent <agent> [--agent <agent>] [--dry-run] ${skillOptions}`,
   )
   console.log('Example: npm run agent:setup -- --agent codex --agent cursor')
   console.log('Supported agents: codex, cursor, claude-code, opencode')
